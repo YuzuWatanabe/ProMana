@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>チャット画面</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="top-section">
+        <p>チャット画面(chat.html)</p>
+    </div>
+
+    <div id="box-container">
+        <div class="box">
+            <p>投稿1:　　サンプルの投稿その1です。</br>一番上に表示されるはずです。</p>
+        </div>
+        <div class="box">
+            <p>投稿2:　　サンプルの投稿その2です。</br>画像（花）を貼ってみました。</p>
+            <img src="Sample1.jpg" alt="サンプル画像 1">
+        </div>
+        <div class="box">
+            <p>投稿3:　　サンプルの投稿その3です。</br>下の投稿ボタンから何か入力してみて下さい。</p>
+            <img src="Sample2.png" alt="サンプル画像 2">
+        </div>
+    </div>
+
+    <div class="input-section">
+        <input type="text" id="text-input" placeholder="テキストを入力">
+        <button onclick="addBox()">投稿</button>
+    </div>
+
+    <button class="login" id="login-icon", onclick="location.href='../index.php'">
+        <img src="./user.png" alt="ログインアイコン">
+    </button>
+
+    <nav>
+        <ul>
+          <li><a href="../index.html"></a></li>
+        </ul>
+    </nav>
+    
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日報</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .container {
+            width: 80%;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        textarea {
+            resize: vertical;
+            height: 150px;
+        }
+        .submit-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .submit-btn:hover {
+            background-color: #45a049;
+        }
+
+        #login-icon {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            cursor: pointer;
+        }
+
+        #login-icon img {
+            width: 30px;
+            height: 30px;   
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>日報</h1>
+    <form action="../ここにURLを入れる" method="GET">
+        <div class="form-group">
+            <label for="date">日付</label>
+            <input type="date" id="date" name="date" required>
+        </div>
+        <div class="form-group">
+            <label for="name">担当者名</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div class="form-group">
+            <label for="task">業務内容</label>
+            <textarea id="task" name="task" required></textarea>
+        </div>
+        <div class="form-group">
+            <label for="progress">進捗状況</label>
+            <textarea id="progress" name="progress" required></textarea>
+        </div>
+        <div class="form-group">
+            <label for="remarks">備考</label>
+            <textarea id="remarks" name="remarks"></textarea>
+        </div>
+        <button type="submit" class="submit-btn">送信</button>
+    </form>
+    
+    <button class="login" id="login-icon", onclick="location.href='../index.php'">
+        <img src="./user.png" alt="ログインアイコン">
+    </button>
+</div>
+
+</body>
+</html>

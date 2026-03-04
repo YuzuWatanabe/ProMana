@@ -1,0 +1,85 @@
+/* 全体を中央に配置するためのスタイル */
+body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+  font-family: Arial, sans-serif;
+}
+
+h1 {
+  margin-bottom: 20px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #f9f9f9;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  width: 90%;
+  max-width: 400px; /* 最大幅を設定 */
+}
+
+label {
+  align-self: flex-start;
+  margin-top: 10px;
+}
+
+input[type="text"], input[type="password"] {
+  width: 100%;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+input[type="submit"] {
+  margin-top: 20px;
+  padding: 10px 20px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  width: 100%;
+}
+
+input[type="submit"]:hover {
+  background-color: #45a049;
+}
+
+/* メディアクエリ */
+@media (max-width: 600px) {
+  form {
+    width: 95%;
+    padding: 15px;
+  }
+
+  input[type="text"], input[type="password"] {
+    padding: 8px;
+  }
+
+  input[type="submit"] {
+    padding: 8px 16px;
+  }
+}
+
+@media (max-width: 400px) {
+  form {
+    width: 100%;
+    padding: 10px;
+  }
+
+  input[type="text"], input[type="password"] {
+    padding: 6px;
+  }
+
+  input[type="submit"] {
+    padding: 6px 12px;
+  }
+}

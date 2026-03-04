@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset='utf-8' />
+<script src='./index.global.js'></script>
+<script src="./locales-all.global.js"></script>
+<link rel='stylesheet' href='./scss/ress.min.css'>
+<link rel='stylesheet' href='./scss/calendar.css'>
+<script>
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+      headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'dayGridMonth,timeGridWeek,timeGridDay,listMonth'
+      },
+      locale: 'ja',
+      initialDate: '2023-01-12',
+      navLinks: true, // can click day/week names to navigate views
+      businessHours: true, // display business hours
+      editable: true,
+      selectable: true,
+    });
+
+    calendar.render();
+  });
+
+
+</script>
+<style>
+
+  body {
+    margin: 40px 10px;
+    padding: 0;
+    font-family: Arial, Helvetica Neue, Helvetica, sans-serif;
+    font-size: 14px;
+  }
+
+  #calendar {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .tooltip {
+      display: none;
+      position: absolute;
+      background-color: #333;
+      color: #fff;
+      padding: 10px;
+      border-radius: 4px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    }
+
+  #login-icon {
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      cursor: pointer;
+    }
+  
+  #login-icon img {
+      width: 30px;
+      height: 30px;
+    }
+
+</style>
+</head>
+<body>
+
+<div id='calendar'></div>
+
+  <div class="modal" id="modal-template">
+    <div class="modal__title">
+      <label>プロジェクト名： <input type="text" id="title"></label>
+    </div>
+    <div class="modal__color">
+      <label>背景色： <input type="color" id="color" value="#0095d9"></label>
+    </div>
+    <div class="modal__times">
+      <label>開始： <input type="date" id="start"></label>
+      <label>終了： <input type="date" id="end"></label>
+    </div>
+    <div class="modal__client">
+      <label>顧客名： <input type="text" id="client"></label>
+    </div>
+    <div class="modal-action-buttons">
+      <button class="modal-action-buttons__button save" id="save">保存</button>
+      <button class="modal-action-buttons__button delete" id="delete">削除</button>
+      <button class="modal-action-buttons close material-icons" id="cancel">&times;</button>
+      <button href="#" class="modal-action-buttons__button plan" id="plan"> ガントチャート</button>
+      <button href="#" class="modal-action-buttons__button chat" id="chat">チャット</button>
+    </div>
+  </div>
+  <div class="tooltip" id="tooltip"></div>
+  <script src="./calendar.js"></script>
+  <button class="btn btn--orange", onclick="location.href='../Diary/index.html'">日報はこちら</button>
+  <button class="login" id="login-icon", onclick="location.href='../index.php'">
+    <img src="./user.png" alt="ログインアイコン">
+  </button>
+</div>
+
+<nav>
+  <ul>
+    <li><a href="../index.html"></a></li>
+    <li><a href="../GanttChart/index.html"></a></li>
+    <li><a href="../Chat/chat.html"></a></li>
+    <li><a href="../Diary/index.html"></a></li>
+  </ul>
+</nav>
+
+</body>
+</html>

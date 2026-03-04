@@ -1,0 +1,89 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    padding: 20px;
+    background-color: #f4f4f4;
+}
+
+#top-section {
+    width: 600px;
+    height: 100px;
+    background-color: #d3d3d3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #333;
+}
+
+#box-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.box {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    width: 600px;
+    height: 300px;
+    background-color: #fff;
+    border: 1px solid #ccc;
+    padding: 10px;
+}
+
+.box p {
+    flex: 1;
+    margin-right: 10px;
+}
+
+.box img {
+    width: 100px;
+    height: 100px;
+}
+
+.input-section {
+    display: flex;
+    gap: 10px;
+    justify-content: left;
+}
+
+.input-section input {
+    width: 300px;
+    padding: 8px;
+    font-size: 16px;
+}
+
+.input-section button {
+    padding: 8px 15px;
+    font-size: 16px;
+    cursor: pointer;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 4px;
+}
+
+.input-section button:hover {
+    background-color: #45a049;
+}
+
+#login-icon {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    cursor: pointer;
+}
+
+#login-icon img {
+    width: 30px;
+    height: 30px;
+}

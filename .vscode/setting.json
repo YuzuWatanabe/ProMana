@@ -1,0 +1,10 @@
+{
+    "liveServer.settings.port": 5500,
+    "liveServer.settings.useWebExt": true,
+
+    "liveServer.settings.proxy": {
+      "enable": true, 
+      "baseUri": "/", 
+      "proxyUri": "http://localhost:8888/ITOU_HOUSING"
+    }
+}

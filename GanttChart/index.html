@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Vue.js CDN -->
+    <script src="./vue.global.js"></script>
+    <!-- Moment.js CDN -->
+    <script src="./moment.min.js"></script>
+    
+    <link href="./tailwind.min.css" rel="stylesheet">
+    <title>ガントチャート</title>
+    <style>
+      .base {
+       position: fixed;
+       top: 0;
+       left: 0;
+       right: 0;
+       display: flex;
+       justify-content: center;
+       margin-top: 50px;
+      }
+
+      .overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: gray;
+        opacity: 0.5;
+      }
+
+      .content {
+       background-color: white;
+       position: relative;
+       border-radius: 10px;
+       padding: 40px;
+      }
+
+      #login-icon {
+        position: fixed;
+        top: 10px;
+        right: 10px;
+        cursor: pointer;
+      }
+
+      #login-icon img {
+        width: 30px;
+        height: 30px;
+      }
+
+      #calendar-icon {
+        position: fixed;
+        top: 10px;
+        right: 80px;
+        cursor: pointer;
+      }
+
+      #calendar-icon img {
+        width: 30px;
+        height: 30px;
+      }
+
+    </style>
+
+</head>
+<body>
+    <div id="app">
+        <div id="login-icon" @click="goToLogin">
+          <img src="graphics/user.png" alt="ログインアイコン">
+        </div>
+        <div id="calendar-icon" @click="goToCalendar">
+          <img src="graphics/calendar.png" alt="カレンダーアイコン">
+        </div>
+
+        <!--タスク追加-->
+        <div id="gantt-header" class="h-12 p-2 flex items-center">
+            <h1 class="text-x1 font-bold">ガントチャート</h1>
+            
+            <button @click="showAddTask" class="bg-indigo-700 hover:bg-indigo-900 text-white font-bold py-2 px-4  rounded-lg flex items-center">
+              <svg class="w-4 items-center" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+              <span class="font-bold text-xs">
+               タスクを追加する
+              </span>
+            </button>
+
+            <teleport to="#taskForm">
+              <div class="base" v-show="task_show">
+               <div class="overlay" v-show="task_show" @click="task_show=false"></div>
+                <div class="content" v-show="task_show">
+                  <h2 class="font-bold" v-if="update_mode">タスクの更新</h2>
+                  <h2 class="font-bold" v-else>タスクの追加</h2>
+                    <div class="my-4">
+                      <label class="text-xs">カテゴリーID:</label>
+                      <select v-model="form.category_id" class="text-xs border px-4 py-2 rounded-lg">
+                         <option v-for="category in categories" :key="category.id" :value="category.id">
+                           {{ category.name }}
+                          </option>
+                      </select>
+                    </div>
+                  <div class="my-4">
+                    <label class="text-xs">タスク名:</label>
+                    <input class="text-xs border rounded-lg px-4 py-2" v-model="form.name">
+                  </div>
+                  <div class="my-4">
+                    <label class="text-xs">担当者:</label>
+                    <input class="text-xs border rounded-lg px-4 py-2" v-model="form.incharge_user">
+                  </div>
+                  <div class="my-4">
+                    <label class="text-xs">開始日:</label>
+                    <input class="text-xs border rounded-lg px-4 py-2" v-model="form.start_date" type="date">
+                  </div>
+                  <div class="my-4">
+                    <label class="text-xs">完了期限日:</label>
+                    <input class="text-xs border rounded-lg px-4 py-2" v-model="form.end_date" type="date">
+                  </div>
+                  <div class="my-4">
+                    <label class="text-xs">進捗度:</label>
+                    <input class="text-xs border rounded-lg px-4 py-2" v-model="form.percentage" type="number">
+                  </div>
+                  <div>
+                    <div v-if="update_mode" class="flex items-center justify-between">
+                      <button @click="updateTask(form)" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg text-xs flex items-center">
+                        <svg class="w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        <span class="text-xs font-bold text-white">タスクを更新</span>
+                      </button>
+                      <button @click="deleteTask(form.id)" class="bg-red-500 hover:bg-red-700 text-white py-2 px-4 rounded-lg flex items-center ml-2">
+                        <svg class="w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span class="text-xs font-bold text-white">タスクを削除</span>
+                      </button>
+                    </div>
+                    <div v-else>
+                     <button @click="saveTask" class="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg flex items-center">
+                       <svg class="w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                       </svg>
+                       <span class="font-bold text-xs">
+                         タスクを保存する
+                       </span>
+                     </button>
+                    </div>
+                  </div>
+                </div>
+               </div>
+            </teleport> 
+
+            <!--カテゴリ追加-->
+            <button @click="showAddCategory" class="bg-indigo-700 hover:bg-indigo-900 text-white font-bold py-2 px-4  rounded-lg flex items-center">
+              <svg class="w-4 items-center" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+              </svg>
+              <span class="font-bold text-xs">
+               カテゴリを追加する
+              </span>
+            </button>
+            <teleport to="#categoryForm">
+              <div class="base" v-show="category_show">
+               <div class="overlay" v-show="category_show" @click="category_show=false"></div>
+                <div class="content" v-show="category_show">
+                  <h2 class="font-bold" v-if="update_mode">カテゴリの更新</h2>
+                  <h2 class="font-bold" v-else>カテゴリの追加</h2>
+                  <div class="my-4">
+                    <label class="text-xs">カテゴリ名:</label>
+                    <input class="text-xs border rounded-lg px-4 py-2" v-model="categoryform.name">
+                  </div>
+                  <div>
+                    <div v-if="update_mode" class="flex items-center justify-between">
+                      <button @click="updateCategory" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg text-xs flex items-center">
+                        <svg class="w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        <span class="text-xs font-bold text-white">カテゴリを更新</span>
+                      </button>
+                      <button @click.stop="deleteCategory(categoryform.id)" class="bg-red-500 hover:bg-red-700 text-white py-2 px-4 rounded-lg flex items-center ml-2">
+                        <svg class="w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span class="text-xs font-bold text-white">カテゴリを削除</span>
+                      </button>
+                    </div>
+                    <div v-else>
+                     <button @click="saveCategory" class="bg-indigo-500 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-lg flex items-center">
+                       <svg class="w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                       </svg>
+                       <span class="font-bold text-xs">
+                         カテゴリを保存する
+                       </span>
+                     </button>
+                    </div>
+                  </div>
+                </div>
+               </div>
+            </teleport> 
+        </div>
+      
+        <div id="gantt-content" class="flex">
+            <div id="gantt-task">
+                <div id="gantt-task-title" class="flex items-center bg-green-600 text-white h-20" ref="task">
+                    <div class="border-t border-r border-b flex items-center justify-center font-bold text-xs w-48 h-full">タスク</div>
+                    <div class="border-t border-r border-b flex items-center justify-center font-bold text-xs w-24 h-full">開始日</div>
+                    <div class="border-t border-r border-b flex items-center justify-center font-bold text-xs w-24 h-full">完了期限日</div>
+                    <div class="bodrer-t border-r border-b flex items-center justify-center font-bold text-xs w-16 h-full">担当</div>
+                    <div class="border-t border-r border-b flex items-center justify-center font-bold text-xs w-12 h-full">進捗</div>
+                </div>
+                <div id="gantt-task-list" class="overflow-y-hidden" :style="`height:${calendarViewHeight}px`">
+                  <div v-for="(item,index) in combinedItems" :key="index" class="flex h-10 border-b" draggable=true>
+                    <template v-if="item.type === 'category'">
+                      <div class="flex items-center font-bold w-full text-sm pl-2 flex justify-between items-center bg-teal-100" @click.stop="editCategory(item)">
+                        <span>{{item.name}}</span>
+                        <div class="pr-4" @click.stop="toggleCategory(item.id)">
+                          <span v-if="item.collapsed">
+                            <svg class="w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                              stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                          </span>
+                          <span v-else>
+                            <svg class="w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                          </span>
+                        </div>
+                      </div>
+                   </template>
+                   <template v-else>
+                    <div @click="editTask(item)" ></div>
+                    <div @click="editTask(item)" class="border-r flex items-center font-bold w-48 text-sm pl-4">
+                      {{item.name}}
+                    </div>
+                    <div @click="editTask(item)" class="border-r flex items-center justify-center w-24 text-sm">
+                      {{item.start_date}}
+                    </div>
+                    <div @click="editTask(item)" class="border-r flex items-center justify-center w-24 text-sm">
+                      {{item.end_date}}
+                    </div>
+                    <div @click="editTask(item)" class="border-r flex items-center justify-center w-16 text-sm">
+                      {{item.incharge_user}}
+                    </div>
+                    <div @click="editTask(item)" class="flex items-center justify-center w-12 text-sm">
+                      {{item.percentage}}%
+                    </div>
+                   </template> 
+                  </div>
+                </div>
+              </div>
+            <div id="gantt-calendar" class="overflow-x-scroll overflow-y-hidden border-l" :style="`width:${calendarViewWidth}px`" ref="calendar">
+              <div id="gantt-date" class="h-20">
+                <div id="gantt-year-month" class="relative h-8">
+                  <div v-for="(calendar,index) in calendars" :key="index">
+                    <div
+                      class="bg-indigo-700 text-white border-b border-r border-t h-8 absolute font-bold text-sm flex items-center justify-center"
+                      :style="`width:${calendar.calendar*block_size}px;left:${calendar.start_block_number*block_size}px`">
+                      {{calendar.date}}
+                    </div>
+                  </div>
+                </div>
+                <div id="gantt-day" class="relative h-12">
+                  <div v-for="(calendar,index) in calendars" :key="index">
+                    <div v-for="(day,index) in calendar.days" :key="index">
+                      <div class="border-r border-b h-12 absolute flex items-center justify-center flex-col font-bold text-xs"
+                        :class="{'bg-blue-100': day.dayOfWeek === '土', 'bg-red-100': day.dayOfWeek ==='日', 
+                          'bg-red-600 text-white': calendar.year=== today.year() && calendar.month === today.month() && day.day === today.date()}"
+                        :style="`width:${block_size}px;left:${day.block_number*block_size}px`">
+                        <span>{{ day.day }}</span>
+                        <span>{{ day.dayOfWeek }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div id="gantt-height" class="relative"> 
+                  <div v-for="(calendar,index) in calendars" :key="index">
+                    <div v-for="(day,index) in calendar.days" :key="index">
+                      <div class="border-r border-b absolute"
+                        :class="{'bg-blue-100': day.dayOfWeek === '土', 'bg-red-100': day.dayOfWeek ==='日'}"
+                        :style="`width:${block_size}px;left:${day.block_number*block_size}px;height:${calendarViewHeight}px`">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div id="gantt-bar-area" class="relative" :style="`width:${calendarViewWidth}px;height:${calendarViewHeight}px`">
+                <div v-for="(bar,index) in taskBars" :key="index">
+                  <div :style="bar.style" class="rounded-lg absolute h-5 bg-yellow-100" v-if="bar.task.cat === 'task'" @mousedown="mouseDownMove(bar.task)">
+                    <div class="w-full h-full" style="pointer-events: none;">
+                      <div class="h-full bg-yellow-500 rounded-l-lg" 
+                          style="pointer-events: none;" 
+                          :style="`width:${bar.task.percentage}%`"
+                          :class="{'rounded-r-lg': bar.task.percentage === 100}">
+                       </div>
+                    </div>
+                    <div class="absolute w-2 h-2 bg-gray-300 border border-black" style="top:6px;left:-6px;cursor:col-resize" @mousedown.stop="mouseDownResize(bar.task,'left')">
+                    </div>
+                    <div class="absolute w-2 h-2 bg-gray-300 border border-black" style="top:6px;right:-6px;cursor:col-resize" @mousedown.stop="mouseDownResize(bar.task,'right')">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+        </div>
+  </div>
+
+  <div id="taskForm"></div>
+  <div id="categoryForm"></div>
+
+  <script src = "./calendar/calendar.js"></script>
+  <!--
+  <link rel="stylesheet" href="./my-style.css">
+-->
+
+</body>
+</html>
